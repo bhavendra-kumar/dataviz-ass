@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Data Visualization Dashboard Backend
 
-## Getting Started
+This project is the complete, scalable, and modular backend for a Data Visualization Dashboard. It uses **Next.js 15 App Router** to serve REST APIs and connects to **MongoDB Atlas** using **Mongoose**. 
 
-First, run the development server:
+## Folder Structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+├── jsondata.json                # (Provide your JSON data here)
+├── src/
+│   ├── app/api/dashboard/       # REST API Route Handlers
+│   │   ├── route.ts             # GET /api/dashboard
+│   │   ├── stats/route.ts       # GET /api/dashboard/stats
+│   │   └── charts/route.ts      # GET /api/dashboard/charts
+│   ├── lib/
+│   │   └── mongodb.ts           # Mongoose Connection Utility (Cached for Serverless)
+│   ├── models/
+│   │   └── DataRecord.ts        # Mongoose Schema & Model
+│   └── scripts/
+│       └── seed.ts              # Database import/seed script
+├── .env.local                   # Environment Variables
+├── package.json
+└── README.md
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup & Installation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 1. Install Dependencies
+```bash
+npm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 2. Environment Variables
+Create a `.env.local` file in the root of your project and add your MongoDB Atlas Connection String:
+```env
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/dashboard?retryWrites=true&w=majority
+```
 
-## Learn More
+### 3. Provide Data
+Ensure that `jsondata.json` in the root folder contains the array of data objects you want to import. Note: if it's empty, the script will exit early.
 
-To learn more about Next.js, take a look at the following resources:
+### 4. Seed the Database
+To import the data into MongoDB, removing duplicates automatically:
+```bash
+npm run seed
+```
+This is safe to execute multiple times (it will clear the existing collection and insert a fresh, de-duplicated set).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 5. Start the Development Server
+```bash
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API Documentation
 
-## Deploy on Vercel
+### 1. `GET /api/dashboard`
+Returns all records with support for filtering, pagination, sorting, and global search.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Query Parameters:**
+- **Pagination:** `page` (default 1), `limit` (default 50)
+- **Sorting:** `sortBy` (default createdAt), `order` (asc | desc)
+- **Search:** `search` (global keyword search across title, insight, topic, etc.)
+- **Filters:** `end_year`, `topic`, `sector`, `region`, `pestle`, `source`, `country`, `city`, `start_year`, `likelihood`, `relevance`, `intensity`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Example:**
+`/api/dashboard?country=India&topic=oil&page=1&limit=20&sortBy=intensity&order=desc`
+
+### 2. `GET /api/dashboard/stats`
+Returns aggregated analytics.
+
+**Response payload includes:**
+- `totalRecords`
+- `avgIntensity`, `avgLikelihood`, `avgRelevance`
+- `totalCountries`, `totalTopics`, `totalRegions`, `totalSources`, `totalSectors`
+
+### 3. `GET /api/dashboard/charts`
+Returns data dynamically grouped for charts.
+
+**Query Parameters:**
+- `group_by`: The field to group by. Allowed values: `region`, `country`, `topic`, `sector`, `source`, `pestle`, `end_year`. (default: `sector`).
+
+**Example:**
+`/api/dashboard/charts?group_by=sector`
+Returns an array of grouped documents containing `value` (sum of intensity), `count`, and average metrics per group.
