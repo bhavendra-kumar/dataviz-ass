@@ -1,83 +1,365 @@
-# Data Visualization Dashboard Backend
+# 📊 Blackcoffer Data Visualization Dashboard
 
-This project is the complete, scalable, and modular backend for a Data Visualization Dashboard. It uses **Next.js 15 App Router** to serve REST APIs and connects to **MongoDB Atlas** using **Mongoose**. 
+A modern full-stack analytics dashboard built with **Next.js**, **MongoDB**, and **Recharts** that visualizes large datasets through interactive charts, filters, and real-time analytics.
 
-## Folder Structure
+> This project was developed as part of the Blackcoffer Full Stack Software Engineer assignment.
+
+---
+
+## 🚀 Features
+
+### 📈 Interactive Dashboard
+- Analytics overview cards
+- Interactive charts
+- Dynamic filtering
+- Search functionality
+- Responsive design
+- Dark mode support
+
+### 📊 Data Visualization
+- Intensity Analysis
+- Likelihood Analysis
+- Relevance Analysis
+- Country Distribution
+- Region Distribution
+- Sector Analysis
+- Topic Analysis
+- Source Analysis
+- PESTLE Analysis
+- End Year Trends
+
+### 🎛️ Filters
+- End Year
+- Topic
+- Sector
+- Region
+- Country
+- City
+- Source
+- PESTLE
+- Search
+
+All filters work together and update the dashboard dynamically.
+
+---
+
+# 🛠 Tech Stack
+
+## Frontend
+
+- Next.js 15
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Recharts
+- Lucide Icons
+
+## Backend
+
+- Next.js Route Handlers
+- TypeScript
+- MongoDB Atlas
+- Mongoose
+
+---
+
+# 📂 Folder Structure
 
 ```
-├── jsondata.json                # (Provide your JSON data here)
-├── src/
-│   ├── app/api/dashboard/       # REST API Route Handlers
-│   │   ├── route.ts             # GET /api/dashboard
-│   │   ├── stats/route.ts       # GET /api/dashboard/stats
-│   │   └── charts/route.ts      # GET /api/dashboard/charts
-│   ├── lib/
-│   │   └── mongodb.ts           # Mongoose Connection Utility (Cached for Serverless)
-│   ├── models/
-│   │   └── DataRecord.ts        # Mongoose Schema & Model
-│   └── scripts/
-│       └── seed.ts              # Database import/seed script
-├── .env.local                   # Environment Variables
-├── package.json
-└── README.md
+.
+├── app
+│   ├── api
+│   ├── dashboard
+│   ├── layout.tsx
+│   └── page.tsx
+│
+├── components
+│   ├── charts
+│   ├── cards
+│   ├── filters
+│   ├── table
+│   └── ui
+│
+├── hooks
+│
+├── lib
+│
+├── models
+│
+├── services
+│
+├── scripts
+│
+├── types
+│
+├── utils
+│
+├── public
+│
+└── jsondata.json
 ```
 
-## Setup & Installation
+---
 
-### 1. Install Dependencies
+# 📦 Installation
+
+Clone the repository
+
+```bash
+git clone <repository-url>
+```
+
+Move into the project
+
+```bash
+cd blackcoffer-dashboard
+```
+
+Install dependencies
+
 ```bash
 npm install
 ```
 
-### 2. Environment Variables
-Create a `.env.local` file in the root of your project and add your MongoDB Atlas Connection String:
+---
+
+# ⚙️ Environment Variables
+
+Create a `.env.local`
+
 ```env
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/dashboard?retryWrites=true&w=majority
+MONGODB_URI=your_mongodb_connection_string
 ```
 
-### 3. Provide Data
-Ensure that `jsondata.json` in the root folder contains the array of data objects you want to import. Note: if it's empty, the script will exit early.
+---
 
-### 4. Seed the Database
-To import the data into MongoDB, removing duplicates automatically:
+# 🌱 Seed Database
+
+Import the provided JSON data into MongoDB.
+
 ```bash
 npm run seed
 ```
-This is safe to execute multiple times (it will clear the existing collection and insert a fresh, de-duplicated set).
 
-### 5. Start the Development Server
+---
+
+# ▶️ Run Development Server
+
 ```bash
 npm run dev
 ```
 
-## API Documentation
+Application will start on
 
-### 1. `GET /api/dashboard`
-Returns all records with support for filtering, pagination, sorting, and global search.
+```
+http://localhost:3000
+```
 
-**Query Parameters:**
-- **Pagination:** `page` (default 1), `limit` (default 50)
-- **Sorting:** `sortBy` (default createdAt), `order` (asc | desc)
-- **Search:** `search` (global keyword search across title, insight, topic, etc.)
-- **Filters:** `end_year`, `topic`, `sector`, `region`, `pestle`, `source`, `country`, `city`, `start_year`, `likelihood`, `relevance`, `intensity`
+---
 
-**Example:**
-`/api/dashboard?country=India&topic=oil&page=1&limit=20&sortBy=intensity&order=desc`
+# 📡 API Endpoints
 
-### 2. `GET /api/dashboard/stats`
-Returns aggregated analytics.
+## Dashboard Data
 
-**Response payload includes:**
-- `totalRecords`
-- `avgIntensity`, `avgLikelihood`, `avgRelevance`
-- `totalCountries`, `totalTopics`, `totalRegions`, `totalSources`, `totalSectors`
+```
+GET /api/dashboard
+```
 
-### 3. `GET /api/dashboard/charts`
-Returns data dynamically grouped for charts.
+### Query Parameters
 
-**Query Parameters:**
-- `group_by`: The field to group by. Allowed values: `region`, `country`, `topic`, `sector`, `source`, `pestle`, `end_year`. (default: `sector`).
+| Parameter | Description |
+|------------|-------------|
+| page | Page number |
+| limit | Number of records |
+| search | Global search |
+| country | Filter by country |
+| city | Filter by city |
+| region | Filter by region |
+| topic | Filter by topic |
+| sector | Filter by sector |
+| source | Filter by source |
+| pestle | Filter by PESTLE |
+| end_year | Filter by end year |
+| sortBy | Sort field |
+| order | asc / desc |
 
-**Example:**
-`/api/dashboard/charts?group_by=sector`
-Returns an array of grouped documents containing `value` (sum of intensity), `count`, and average metrics per group.
+Example
+
+```
+GET /api/dashboard?country=India&topic=oil&page=1&limit=20
+```
+
+---
+
+## Statistics
+
+```
+GET /api/dashboard/stats
+```
+
+Returns
+
+- Total Records
+- Average Intensity
+- Average Relevance
+- Average Likelihood
+- Total Countries
+- Total Topics
+- Total Regions
+- Total Sources
+- Total Sectors
+
+---
+
+## Charts
+
+```
+GET /api/dashboard/charts
+```
+
+Returns aggregated data for charts.
+
+---
+
+# 📊 Dashboard Components
+
+## Statistics Cards
+
+- Total Records
+- Average Intensity
+- Average Likelihood
+- Average Relevance
+- Countries
+- Topics
+- Sources
+
+---
+
+## Charts
+
+- Bar Chart
+- Pie Chart
+- Line Chart
+- Area Chart
+- Scatter Chart
+- Radar Chart
+- Treemap
+
+---
+
+## Data Table
+
+Features
+
+- Pagination
+- Sorting
+- Search
+- Filtering
+- Responsive Layout
+- Sticky Header
+- CSV Export
+
+---
+
+# 🎨 UI Features
+
+- Responsive Layout
+- Mobile Friendly
+- Tablet Support
+- Desktop Optimized
+- Dark Mode
+- Loading Skeletons
+- Empty States
+- Error Handling
+- Smooth Animations
+
+---
+
+# ⚡ Performance Optimizations
+
+- MongoDB Aggregation Pipeline
+- Indexed Queries
+- Server-side Filtering
+- Lazy Loaded Charts
+- Optimized API Responses
+- Reusable Components
+- Memoized Computations
+
+---
+
+# 📱 Responsive Design
+
+Supports
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+---
+
+# 📋 Available Scripts
+
+```bash
+npm run dev
+```
+
+Start development server.
+
+```bash
+npm run build
+```
+
+Build production application.
+
+```bash
+npm run start
+```
+
+Start production server.
+
+```bash
+npm run lint
+```
+
+Run ESLint.
+
+```bash
+npm run seed
+```
+
+Import JSON dataset into MongoDB.
+
+---
+
+# 📄 Dataset
+
+The application uses the provided `jsondata.json` dataset and stores it in MongoDB. All visualizations and analytics are generated from this dataset.
+
+---
+
+# 🔮 Future Improvements
+
+- Authentication
+- User Dashboard Preferences
+- Saved Filters
+- Real-time Analytics
+- PDF Export
+- Excel Export
+- Scheduled Reports
+- Advanced Search
+- Dashboard Themes
+
+---
+
+# 👨‍💻 Author
+
+**Bhavendra Kumar**
+
+- Full Stack Developer
+- Next.js | TypeScript | MongoDB | Node.js
+
+---
+
+## ⭐ If you found this project useful, consider giving it a star.
